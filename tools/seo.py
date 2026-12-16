@@ -30,8 +30,8 @@ FIXAS = {
    'Identidade de marca, plano de conteúdos e site profissional para Claudia Choma, nutricionista materno-infantil com mais de 33 anos de carreira.'),
  'projetos/descomplica-pericias.html': ('Descomplica Perícias: marketing para advocacia | Jozzi',
    'Identidade, blog, styling, plano de postagens e tráfego pago para o Descomplica Perícias, escritório focado em perícias e direito médico.'),
- 'projetos/shop-carol.html': ('Shop Carol: social media para brechó premium | Jozzi',
-   'Styling, produção de moda, direção criativa e conteúdo para o Instagram da Shop Carol, curadoria secondhand premium de Curitiba.'),
+ 'projetos/shop-carol.html': ('ShopCarol: social media para brechó premium | Jozzi',
+   'Styling, produção de moda, direção criativa e conteúdo para o Instagram da ShopCarol, curadoria secondhand premium de Curitiba.'),
  'projetos/widepine-cafes.html': ('Widepine Cafés: web development e copywriting | Jozzi',
    'Banners mais dinâmicos, ferramentas de acesso otimizadas e novo copywriting para o site da Widepine Cafés.'),
 }
@@ -113,7 +113,7 @@ for f in paginas:
     robots = 'noindex' if not LANCADO else ('index,follow,max-image-preview:large' if ok else 'noindex,follow')
     e = lambda t: html.escape(t, quote=True)
     og_t = 'Jozzi — We create for you' if f == 'index.html' else titulo
-    og_d = 'O laboratório de marketing e comunicação que transforma a sua marca para o mundo real.' if f == 'index.html' else desc
+    og_d = 'Laboratório criativo para marcas que querem ser lembradas.' if f == 'index.html' else desc
     bloco = '\n'.join(['<!-- seo:ini -->',
       f'<meta name="description" content="{e(desc)}">',
       f'<meta name="robots" content="{robots}">',

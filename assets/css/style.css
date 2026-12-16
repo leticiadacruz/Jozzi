@@ -5695,3 +5695,41 @@ html.js--sem-motor .carregando { display: none; }
 .fim__nav { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
 .fim__nav a { color: inherit; text-decoration: none; padding: .35rem 0; }
 .fim__nav a:hover, .fim__nav a:focus-visible { text-decoration: underline; }
+
+/* QUEM ESTÁ POR TRÁS: biografias justificadas em todas as larguras */
+.sobre__pessoa .sobre__bio > p:not(.sobre__papel),
+.sobre__pessoa .sobre__bio > p:last-of-type { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+
+/* equipe com quatro pessoas: quatro colunas onde a grade previa cinco */
+@media (min-width: 769px) { .equipe__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* clientes sem conteúdo: aparecem, mas não abrem */
+a[data-travado] { cursor: default; }
+
+/* MONTE O SEU PLANO no telefone: três cards grandes; cada um abre em
+   página inteira (folha) */
+.mz-so-fone, .matriz .mz-folha__ap { display: none; }
+@media (max-width: 768px) {
+  .mz-so-largo { display: none; }
+  .mz-so-fone { display: inline; }
+  .matriz .mz-desc, .matriz .mz-dica, .matriz .mz-grupo__ap, .matriz .mz-movel,
+  .matriz .mz-ctrl > .mz-grupo + .mz-grupo { display: none; }
+  .matriz .mz-presets { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .matriz .mz-preset {
+    min-height: 20svh; justify-content: flex-end; gap: .5rem;
+    padding: 1.2rem; margin: 0; border: 1px solid var(--fio);
+  }
+  .matriz .mz-preset__n { font-size: 1.6rem; }
+  .matriz .mz-preset__d { display: block; font-size: .875rem; }
+  .matriz .mz-folha {
+    position: fixed; inset: 0; margin: 0; border: 0; border-radius: 0;
+    width: 100%; max-width: none; height: 100dvh; max-height: none;
+  }
+  .matriz .mz-folha__barra { display: none; }
+  .matriz .mz-folha__corpo { overflow-y: auto; overscroll-behavior: contain; }
+  .matriz .mz-folha__ap { display: block; margin: 0 0 .8rem; color: var(--fg-3); }
+  .matriz .mz-folha .mz-frentes { grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-bottom: 1.4rem; }
+  .matriz .mz-folha .mz-frente { margin: 0; }
+  .matriz .mz-folha .mz-frente__tags { display: block; }
+  .matriz .mz-folha .mz-painel { height: auto; overflow: visible; }
+}

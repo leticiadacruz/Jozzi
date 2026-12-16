@@ -767,10 +767,14 @@
        imagens, painéis que abrem): sem remedir, o rolo achava que
        começava noutro lugar e os primeiros toques não contavam */
     if (window.ResizeObserver) {
-      new window.ResizeObserver(function () {
+      var olho = new window.ResizeObserver(function () {
         medir();
         ultimoY = -1;
-      }).observe(document.body);
+      });
+      /* as seções também: uma pode encolher e outra crescer na mesma
+         medida, e aí a altura do corpo não muda */
+      olho.observe(document.body);
+      secoes.forEach(function (secao) { olho.observe(secao); });
     }
 
     (function quadro() {

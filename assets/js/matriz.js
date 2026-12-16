@@ -33,6 +33,7 @@
   var raiz = document.getElementById('JozziTacticalMatrix');
   if (!raiz) return;
 
+  var telefone = window.matchMedia('(max-width: 768px)');
   var menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var WHATSAPP = raiz.getAttribute('data-whatsapp');
   /* NÚMERO COMERCIAL (opcional). O link `wa.me/message/…` da Jozzi
@@ -76,11 +77,11 @@
      cada um é um ponto de partida, e a pessoa ajusta frente a
      frente. Uma frente que sumir da seção some do protocolo junto. */
   var PRESETS = [
-    { id: 'launch',            cod: '01', nome: 'Launch',
+    { id: 'launch',            cod: '01', nome: 'Lançamento',
       frentes: ['branding', 'social-media', 'styling', 'captacao-de-conteudo'] },
-    { id: 'content-scaling',   cod: '02', nome: 'Content Scaling',
+    { id: 'content-scaling',   cod: '02', nome: 'Escala de conteúdo',
       frentes: ['social-media', 'captacao-de-conteudo', 'trafego-pago'] },
-    { id: 'full-stack-growth', cod: '03', nome: 'Full Stack Growth',
+    { id: 'full-stack-growth', cod: '03', nome: 'Crescimento 360',
       frentes: servicos.map(function (s) { return s.slug; }) }
   ].map(function (p) {
     p.frentes = p.frentes.filter(existe);
@@ -131,8 +132,10 @@
     b.innerHTML = '<span class="mz-cod">' + p.cod + '</span><span class="mz-preset__n">' + esc(p.nome) + '</span>' +
                   '<span class="mz-preset__d">' + esc(nomesPreset) + '</span>';
     b.addEventListener('click', function () {
-      aplicarPreset(p);
-      atualizar(true);
+      /* no telefone o card abre em página inteira; tocar de novo no
+         plano já escolhido preserva os ajustes feitos */
+      if (protocolo !== p) { aplicarPreset(p); atualizar(true); }
+      if (telefone.matches) abrirFolha();
     });
     caixaPresets.appendChild(b);
     btPresets.push({ el: b, p: p });
@@ -408,10 +411,8 @@
      <dialog> nativo, como a lupa do styling: foco preso, Esc e
      retorno de foco vêm do navegador. Fecha por Esc, pelo botão,
      tocando fora ou puxando a pega para baixo. */
-  var abrir = raiz.querySelector('[data-mz-abrir]');
   var fechar = raiz.querySelector('[data-mz-fechar]');
   var pega = raiz.querySelector('[data-mz-pega]');
-  var abas = [].slice.call(folha.querySelectorAll('[role="tab"]'));
   var saida = null;
 
   function abrirFolha() {
@@ -419,8 +420,8 @@
     folha.classList.remove('is-aberta');
     folha.showModal();
     document.documentElement.classList.add('mz-travado');
-    /* aberta, a folha tem altura: agora dá para medir a aba */
-    caber(folha.querySelector('.mz-painel:not([hidden])'));
+    folha.querySelector('[data-mz-folha-t]').textContent = protocolo ? protocolo.nome : 'O seu plano';
+    folha.querySelector('.mz-folha__corpo').scrollTop = 0;
     /* dois quadros: o primeiro pinta a folha fora da tela, o
        segundo a traz — sem isso a transição não tem de onde partir */
     window.requestAnimationFrame(function () {
@@ -437,14 +438,12 @@
     saida = window.setTimeout(function () { if (folha.open) folha.close(); }, 320);
   }
 
-  abrir.addEventListener('click', abrirFolha);
   fechar.addEventListener('click', fecharFolha);
   folha.addEventListener('cancel', function (e) { e.preventDefault(); fecharFolha(); });
   folha.addEventListener('click', function (e) { if (e.target === folha) fecharFolha(); });
   folha.addEventListener('close', function () {
     document.documentElement.classList.remove('mz-travado');
     folha.classList.remove('is-aberta');
-    abrir.focus();
   });
 
   /* arrastar para fechar: 100px de curso OU um puxão rápido */
@@ -472,30 +471,13 @@
   pega.addEventListener('pointerup', soltar);
   pega.addEventListener('pointercancel', soltar);
 
-  /* abas: setas, Home e End movem entre elas (padrão ARIA) */
-  function irAba(aba, focar) {
-    abas.forEach(function (a) {
-      var on = a === aba;
-      a.setAttribute('aria-selected', String(on));
-      a.tabIndex = on ? 0 : -1;
-      document.getElementById(a.getAttribute('aria-controls')).hidden = !on;
-    });
-    caber(document.getElementById(aba.getAttribute('aria-controls')));
-    if (focar) aba.focus();
-  }
-  abas.forEach(function (a, i) {
-    a.addEventListener('click', function () { irAba(a, false); });
-    a.addEventListener('keydown', function (e) {
-      var n = abas.length, j = null;
-      if (e.key === 'ArrowRight') j = (i + 1) % n;
-      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
-      else if (e.key === 'Home') j = 0;
-      else if (e.key === 'End') j = n - 1;
-      if (j === null) return;
-      e.preventDefault();
-      irAba(abas[j], true);
-    });
-  });
+  /* os botões das frentes moram no painel (desktop) ou dentro da
+     folha (telefone): são os mesmos nós, só mudam de lugar */
+  var casaFrentes = caixaFrentes.parentNode;
+  var slot = folha.querySelector('[data-mz-slot]');
+  function posicionar() { (telefone.matches ? slot : casaFrentes).appendChild(caixaFrentes); }
+  if (telefone.addEventListener) telefone.addEventListener('change', posicionar);
+  posicionar();
 
 
   /* 09. REMEDIR QUANDO A TELA MUDA ---------------------------
@@ -509,7 +491,6 @@
   if ('ResizeObserver' in window) {
     new ResizeObserver(function () {
       ajustar();
-      if (folha.open) caber(folha.querySelector('.mz-painel:not([hidden])'));
     }).observe(raiz);
   } else {
     window.addEventListener('resize', ajustar);
