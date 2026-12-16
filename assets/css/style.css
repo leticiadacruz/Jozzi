@@ -5690,3 +5690,8 @@ html.js--sem-motor .carregando { display: none; }
   .matriz .mz-escopo__tags { -webkit-line-clamp: 2; }
   .matriz .mz-msg { -webkit-line-clamp: 4; }
 }
+
+/* links entre paginas no rodape (SEO e navegacao) */
+.fim__nav { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+.fim__nav a { color: inherit; text-decoration: none; padding: .35rem 0; }
+.fim__nav a:hover, .fim__nav a:focus-visible { text-decoration: underline; }

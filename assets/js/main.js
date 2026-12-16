@@ -202,6 +202,7 @@
   var dentro   = false;
 
   function laco() {
+    if (!alvo) { quadro = null; return; }
     var base = alvo.getBoundingClientRect();
     var px = ponteiro.x - base.left;
     var py = ponteiro.y - base.top;
@@ -762,6 +763,16 @@
     montarRegua();
     medir();
 
+    /* a página muda de altura depois desta primeira medida (fontes,
+       imagens, painéis que abrem): sem remedir, o rolo achava que
+       começava noutro lugar e os primeiros toques não contavam */
+    if (window.ResizeObserver) {
+      new window.ResizeObserver(function () {
+        medir();
+        ultimoY = -1;
+      }).observe(document.body);
+    }
+
     (function quadro() {
       var y = window.scrollY || window.pageYOffset;
       if (y !== ultimoY) { ultimoY = y; pintar(y); }
@@ -1064,13 +1075,15 @@
         });
       });
 
-      /* O ROLO ANDA UM CLIENTE POR GESTO (25/11) — com a roda do mouse
-         o tambor pedia dois ou três toques para trocar de cliente e
-         parecia travado. Dentro do trilho, cada gesto da roda leva
-         direto à face seguinte (ou à anterior); nas pontas o gesto
-         passa para a página, então ninguém fica preso. A trava curta
-         impede que a inércia do trackpad pule vários clientes. */
-      var roloTrava = 0;
+      /* O ROLO ANDA UM CLIENTE POR GESTO — dentro do trilho, cada
+         toque da roda (ou deslize no trackpad) vai à face seguinte.
+         Um gesto novo é reconhecido por uma pausa, por um impulso
+         mais forte que o anterior ou pelos saltos iguais da roda do
+         mouse; a cauda da inércia do trackpad só perde força e não
+         conta. A conta parte da face de destino, e não da posição no
+         meio da animação, então nenhum toque se perde. Nas pontas o
+         gesto passa para a página. */
+      var roloAlvo = -1, roloPasso = 0, roloEvento = 0, roloForca = 0;
       document.addEventListener('wheel', function (e) {
         if (!med.rolo || roloItens.length < 2 || e.ctrlKey) return;
         if (e.target.closest && e.target.closest('[data-lenis-prevent]')) return;
@@ -1078,17 +1091,25 @@
         if (!dir) return;
         var y = window.pageYOffset;
         var r = med.rolo;
-        if (y < r.topo - 2 || y > r.topo + r.curso + 2) return;
+        var agora = Date.now();
+        var andando = agora - roloPasso < 600;
+        if (!andando && (y < r.topo - 2 || y > r.topo + r.curso + 2)) return;
+        var forca = Math.abs(e.deltaY);
+        var novo = agora - roloEvento > 160 ||
+                   forca > roloForca * 1.4 + 4 ||
+                   (e.deltaMode === 0 ? forca >= 90 && forca === roloForca : true);
+        roloEvento = agora;
+        roloForca = forca;
         var n = roloItens.length - 1;
-        var atual = Math.round((y - r.topo) / r.curso * n);
+        var atual = andando ? roloAlvo : Math.round((y - r.topo) / r.curso * n);
         var alvo = atual + dir;
-        if (alvo < 0 || alvo > n) return;
+        if ((alvo < 0 || alvo > n) && !andando) return;
         e.preventDefault();
         e.stopPropagation();
-        var agora = Date.now();
-        if (agora < roloTrava) return;
-        roloTrava = agora + 650;
-        lenis.scrollTo(r.topo + alvo / n * r.curso, { duration: 0.85, lock: true });
+        if (!novo || agora - roloPasso < 280 || alvo < 0 || alvo > n) return;
+        roloPasso = agora;
+        roloAlvo = alvo;
+        lenis.scrollTo(r.topo + alvo / n * r.curso, { duration: 0.6 });
       }, { capture: true, passive: false });
       return;
     }
