@@ -5733,3 +5733,7 @@ a[data-travado] { cursor: default; }
   .matriz .mz-folha .mz-frente__tags { display: block; }
   .matriz .mz-folha .mz-painel { height: auto; overflow: visible; }
 }
+
+/* card travado não reage ao ponteiro: sem zoom nem troca de cor */
+a[data-travado] { pointer-events: none; }
+.styling-grid__item:has(a[data-travado]) .styling-grid__foto__real { transform: none !important; }
