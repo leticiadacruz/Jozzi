@@ -5737,3 +5737,36 @@ a[data-travado] { cursor: default; }
 /* card travado não reage ao ponteiro: sem zoom nem troca de cor */
 a[data-travado] { pointer-events: none; }
 .styling-grid__item:has(a[data-travado]) .styling-grid__foto__real { transform: none !important; }
+
+/* CREATIVE LAB: mesma composição de "Mais que estética": texto na
+   margem, foto sangrando até o canto direito */
+.lab {
+  display: grid;
+  gap: 2.5rem var(--calha);
+  padding-top: clamp(4rem, 10vh, 7rem);
+  border-top: 1px solid var(--fio);
+}
+.lab__t { margin: 0 0 clamp(1.6rem, 4vh, 2.6rem); }
+.lab__sub { margin: 0 0 1.4rem; font-size: clamp(1.1rem, .6vw + .95rem, 1.35rem); color: var(--marsala); }
+.lab__p { margin: 0 0 1rem; max-width: 46ch; color: var(--fg-2); }
+.lab__cta {
+  display: inline-flex; align-items: center; gap: .7em;
+  margin-top: 1.4rem; min-height: 44px; padding: .7em 1.2em;
+  border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none;
+  transition: background-color var(--t-micro) var(--curva), color var(--t-micro) var(--curva);
+}
+.lab__cta:hover, .lab__cta:focus-visible { background: var(--tinta); color: var(--papel); }
+.lab__cta:hover .rolo__cta__seta { transform: translateX(4px); }
+/* sangra nas duas bordas no telefone, só na direita no desktop */
+.lab__fig { margin: 0 calc(-1 * var(--margem)) 0 calc(-1 * var(--recuo)); }
+.lab__fig img { display: block; width: 100%; height: auto; }
+@media (min-width: 769px) {
+  .lab {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    padding-top: 0;
+  }
+  .lab__texto { grid-column: 1 / span 5; padding-block: 4rem; }
+  .lab__fig { grid-column: 7 / span 6; margin-left: 0; align-self: stretch; }
+  .lab__fig img { height: 100%; min-height: min(100svh, 56rem); max-height: 100svh; object-fit: cover; object-position: center 40%; }
+}
